@@ -7,7 +7,7 @@ export default function Terms() {
   return (
     <div className="container flex flex-col root" style={{fontFamily: 'Inter', maxWidth: '1280px'}}>
       <Head>
-        <title>About</title>
+        <title>Terms and Conditions</title>
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <GlobalStyle />

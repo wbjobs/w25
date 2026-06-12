@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /home -maxdepth 6 -path \"*/src/pages/terms.js\")",
+      "Bash(find /tmp -maxdepth 6 -path \"*/src/pages/terms.js\")",
+      "Bash(find /var -maxdepth 6 -path \"*/src/pages/terms.js\")"
+    ]
+  }
+}
