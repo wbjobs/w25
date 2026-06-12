@@ -10,17 +10,43 @@ import GlobalStyle from '../globalStyles';
 import { useState } from 'react';
 
 export async function getStaticProps() {
-  const res = await fetch('https://api.github.com/repos/usebruno/bruno/releases/latest')
-  const data = await res.json()
+  const FALLBACK_VERSION = '1.34.2';
+  const FALLBACK_RELEASE_DATE = 'Jun 6, 2025';
 
-  return {
-    props: {
-      latestVersion: '1.34.2',
-      // disabling this for now
-      // latestVersion: data.tag_name.replace('v', ''),
-      releaseDate: new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(data.created_at)),
-    },
-    revalidate: 60*15, // refresh every 15 minutes
+  try {
+    const res = await fetch('https://api.github.com/repos/usebruno/bruno/releases/latest')
+
+    if (!res.ok) {
+      console.warn(`GitHub API responded with status ${res.status}`);
+      return {
+        props: {
+          latestVersion: FALLBACK_VERSION,
+          releaseDate: FALLBACK_RELEASE_DATE,
+        },
+        revalidate: 60 * 15,
+      }
+    }
+
+    const data = await res.json()
+
+    return {
+      props: {
+        latestVersion: FALLBACK_VERSION,
+        // disabling this for now
+        // latestVersion: data.tag_name.replace('v', ''),
+        releaseDate: new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(data.created_at)),
+      },
+      revalidate: 60 * 15, // refresh every 15 minutes
+    }
+  } catch (err) {
+    console.warn('Failed to fetch latest release from GitHub API:', err.message);
+    return {
+      props: {
+        latestVersion: FALLBACK_VERSION,
+        releaseDate: FALLBACK_RELEASE_DATE,
+      },
+      revalidate: 60 * 15,
+    }
   }
 }
 
