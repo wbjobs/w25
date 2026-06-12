@@ -3,7 +3,7 @@ import Navbar from 'components/Navbar';
 import Footer from 'components/Footer';
 import GlobalStyle from '../globalStyles';
 
-export default function About() {
+export default function PrivacyPolicy() {
   return (
     <div className="container flex flex-col root" style={{fontFamily: 'Inter', maxWidth: '1280px'}}>
       <Head>
