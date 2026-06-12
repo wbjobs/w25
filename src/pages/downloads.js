@@ -10,15 +10,29 @@ import GlobalStyle from '../globalStyles';
 import { useState } from 'react';
 
 export async function getStaticProps() {
-  const res = await fetch('https://api.github.com/repos/usebruno/bruno/releases/latest')
-  const data = await res.json()
+  const latestVersion = '1.34.2';
+  // Fallback values used when the GitHub API is unavailable (network issues,
+  // rate limiting, etc.) so that the static build does not crash.
+  let releaseDate = 'Nov 5, 2024';
+
+  try {
+    const res = await fetch('https://api.github.com/repos/usebruno/bruno/releases/latest')
+    if (!res.ok) {
+      throw new Error(`GitHub API responded with status ${res.status}`)
+    }
+    const data = await res.json()
+
+    // disabling this for now
+    // latestVersion = data.tag_name.replace('v', '');
+    releaseDate = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(data.created_at))
+  } catch (error) {
+    console.error('Failed to fetch latest release info from GitHub API, using fallback values:', error)
+  }
 
   return {
     props: {
-      latestVersion: '1.34.2',
-      // disabling this for now
-      // latestVersion: data.tag_name.replace('v', ''),
-      releaseDate: new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(data.created_at)),
+      latestVersion,
+      releaseDate,
     },
     revalidate: 60*15, // refresh every 15 minutes
   }
